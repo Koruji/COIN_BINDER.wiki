@@ -4,10 +4,9 @@
 
 | Page | Contenu |
 |---|---|
-| [Stack et structure](Stack-et-structure) | Technologies et organisation du dépôt |
 | [Totaux du mois](Totaux-du-mois) | Calculs faits par l'API |
 | [Dépenses](Dépenses) | Règles, saisie et suppression |
 | [Chargements](Chargements) | Ce qui s'affiche pendant les attentes |
 | [Erreurs](Erreurs) | Messages et relances |
 
-Pour lancer le projet, consulter les endpoints ou exécuter les tests, voir le [README](https://github.com/Koruji/COIN_BINDER#readme).
+Pour la stack, la structure, le lancement du projet, les endpoints ou les tests, voir le [README](https://github.com/Koruji/COIN_BINDER#readme).
