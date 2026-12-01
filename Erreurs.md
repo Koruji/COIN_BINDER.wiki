@@ -18,6 +18,7 @@ Après un délai dépassé, l'action a pu être enregistrée : l'application rec
 | Modification d'une dépense impossible | Message « Modification impossible… » et crayon de validation transformé en relance, saisie conservée |
 | Dépense modifiée introuvable | Liste rechargée, formulaire vidé et revenu à l'ajout, message « Modification impossible. Cet élément n’existe plus… » conservé |
 | Suppression d'une dépense impossible | Message dans la confirmation et bouton « Réessayer » |
+| Dépense à supprimer introuvable | Message « Suppression impossible. Cet élément n’existe plus… » dans la confirmation, bouton « Actualiser » : la confirmation se ferme et la liste est rechargée |
 | Ajout d'une catégorie impossible | Ligne en échec avec « Réessayer » |
 | Suppression d'une catégorie vide impossible | « Échec · Réessayer » sur la ligne |
 | Déplacement ou suppression d'une catégorie impossible | Message et « Réessayer » sur le bouton choisi |
