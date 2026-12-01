@@ -15,6 +15,8 @@ Après un délai dépassé, l'action a pu être enregistrée : l'application rec
 | Premier chargement ou changement de mois impossible | Classeur « Données indisponibles » avec « Réessayer » |
 | Rechargement impossible après une modification | Données conservées et pastille rouge « Mise à jour impossible » |
 | Ajout d'une dépense impossible | Message et bouton d'ajout transformé en relance, saisie conservée |
+| Modification d'une dépense impossible | Message « Modification impossible… » et crayon de validation transformé en relance, saisie conservée |
+| Dépense modifiée introuvable | Liste rechargée, formulaire vidé et revenu à l'ajout, message « Modification impossible. Cet élément n’existe plus… » conservé |
 | Suppression d'une dépense impossible | Message dans la confirmation et bouton « Réessayer » |
 | Ajout d'une catégorie impossible | Ligne en échec avec « Réessayer » |
 | Suppression d'une catégorie vide impossible | « Échec · Réessayer » sur la ligne |

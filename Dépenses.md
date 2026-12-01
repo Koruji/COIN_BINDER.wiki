@@ -22,6 +22,7 @@ Les montants sont des entiers dans l'API comme dans la base. Dans la liste des c
 Le bouton **Gérer les dépenses** d'une catégorie ouvre le détail du mois affiché : nombre de dépenses, total et liste.
 
 - **Ajouter** : saisir un libellé et un montant. La dépense est enregistrée dans la catégorie, pour le mois affiché, et la liste est mise à jour.
+- **Modifier** : l'icône crayon charge la dépense dans le formulaire du bas. Son titre devient « Modifier la dépense » et le bouton `+` devient un crayon. La ligne reste dans la liste, entourée de pointillés orangés avec la mention « En modification », et ses autres actions sont masquées. Le crayon du formulaire enregistre le libellé et le montant : la ligne affiche alors la pièce de chargement et « Modification… », puis la liste et le total de la catégorie sont mis à jour. « Annuler » quitte la modification sans rien enregistrer, et cliquer sur le crayon d'une autre ligne change de dépense. Les règles de saisie sont celles de l'ajout, et l'enregistrement passe par `PUT /categories/expenses/{id}`.
 - **Supprimer** : l'icône corbeille demande une confirmation avant la suppression.
 - **Déplacer** : l'icône en forme de flèches est affichée, mais n'a pas encore d'action.
 
@@ -34,7 +35,7 @@ Le montant se saisit avec une virgule ou un point, avec ou sans le symbole `€`
 | Plus de 2 chiffres après la virgule (`89,999`) | `Le montant ne doit pas avoir plus de 2 chiffres après la virgule.` |
 | Autre saisie non reconnue (`abc`, `1 000`) | `Le montant saisi n'est pas valide.` |
 
-Les erreurs renvoyées par l'API sont affichées sous le formulaire, ou dans la fenêtre de confirmation pour une suppression.
+Les erreurs renvoyées par l'API sont affichées sous le formulaire, ou dans la fenêtre de confirmation pour une suppression. Si la dépense modifiée n'existe plus (`404`), la liste est rechargée, le formulaire se vide et revient à l'ajout, et le message reste affiché.
 
 ### Supprimer une catégorie
 
