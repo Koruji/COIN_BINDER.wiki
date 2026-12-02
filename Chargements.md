@@ -9,5 +9,6 @@ Un chargement de moins d'une seconde n'affiche aucun indicateur, pour éviter le
 | Rechargement après un ajout, une suppression ou un déplacement | Données conservées et pastille « Mise à jour… » |
 | Ajout d'une dépense ou d'une catégorie | Ligne en pointillés avec le nom saisi et « Ajout… » |
 | Confirmation de suppression d'une dépense | Bouton « Suppression… » |
+| Déplacement d'une dépense | Pièce de chargement sur la catégorie choisie |
 | Suppression d'une catégorie vide | « Suppression… » sur la ligne concernée |
 | Catégorie avec dépenses : déplacer ou supprimer | « Déplacement… » ou « Suppression… » dans le bouton choisi |
