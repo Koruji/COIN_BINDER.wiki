@@ -19,7 +19,7 @@ Les montants sont des entiers dans l'API comme dans la base. Dans la liste des c
 
 ### Dans l'application
 
-Le bouton **Gérer les dépenses** d'une catégorie ouvre le détail du mois affiché : nombre de dépenses, total et liste.
+Le bouton **Gérer les dépenses** d'une catégorie ouvre le détail du mois affiché : nombre de dépenses, total et liste. Pour une [catégorie ponctuelle](Catégories-ponctuelles), une pastille « Ponctuelle » est affichée à côté du nombre de dépenses.
 
 - **Ajouter** : saisir un libellé et un montant. La dépense est enregistrée dans la catégorie, pour le mois affiché, et la liste est mise à jour.
 - **Modifier** : l'icône crayon charge la dépense dans le formulaire du bas. Son titre devient « Modifier la dépense » et le bouton `+` devient un crayon. La ligne reste dans la liste, entourée de pointillés orangés avec la mention « En modification », et ses autres actions sont masquées. Le crayon du formulaire enregistre le libellé et le montant : la ligne affiche alors la pièce de chargement et « Modification… », puis la liste et le total de la catégorie sont mis à jour. « Annuler » quitte la modification sans rien enregistrer, et cliquer sur le crayon d'une autre ligne change de dépense. Les règles de saisie sont celles de l'ajout, et l'enregistrement passe par `PUT /categories/expenses/{id}`.

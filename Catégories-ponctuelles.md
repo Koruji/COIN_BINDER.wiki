@@ -29,3 +29,21 @@ Le nom d'une catégorie est unique par utilisateur, sans tenir compte de la cass
 | Récurrente | n'importe laquelle | `409` |
 
 La règle est la même au renommage, avec le mois de la catégorie renommée.
+
+### Dans l'application
+
+**Créer.** Dans **Gérer les catégories**, un choix à deux positions se trouve sous le champ du nom : « Récurrente » (par défaut) et « Ponctuelle · » suivie du mois affiché, par exemple « Ponctuelle · déc. 2026 ». Le curseur glisse d'une position à l'autre et change de couleur : la couleur habituelle des catégories pour « Récurrente », une teinte plus claire pour « Ponctuelle ». Le bouton `+` crée la catégorie, et l'application n'envoie `month` (le mois affiché) que si « Ponctuelle » est sélectionnée. Le choix ne peut plus être modifié ensuite.
+
+**Les repérer.** Une catégorie ponctuelle est signalée à trois endroits :
+
+| Écran | Indication |
+|---|---|
+| Gérer les catégories, liste « Catégories existantes » | Pastille avec le mois (« Déc. 2026 ») à côté du nom |
+| Accueil, carte « Catégories » | Barre plus claire (fond et remplissage, avec la même teinte que le choix de la création) et pastille avec le mois à côté du nom |
+| Gérer les dépenses | Pastille « Ponctuelle » sur la ligne du nombre de dépenses |
+
+Pour les lecteurs d'écran, le nom d'une ponctuelle sur l'accueil est annoncé « Nom, catégorie ponctuelle ».
+
+**Changer de mois.** Au mois précédent ou suivant, la ponctuelle disparaît de l'accueil, de la gestion des catégories et du choix de catégorie lors du déplacement d'une dépense. Elle réapparaît en revenant sur son mois.
+
+**Supprimer.** La suppression d'une ponctuelle suit la même règle que pour une récurrente : suppression directe si elle est vide, sinon choix entre déplacer ses dépenses vers Obligatoire et les supprimer. Voir [Dépenses](Dépenses#supprimer-une-catégorie).
