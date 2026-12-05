@@ -7,3 +7,4 @@
 - [Chargements](Chargements)
 - [Erreurs](Erreurs)
 - [Tests e2e](Tests-e2e)
+- [Releases](Releases)
