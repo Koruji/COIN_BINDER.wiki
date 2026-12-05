@@ -1,0 +1,52 @@
+Les tests de bout en bout (e2e) pilotent l'application web dans un vrai navigateur, comme un utilisateur, face à la vraie API et à une vraie base SQLite. Ils s'appuient sur [Playwright](https://playwright.dev) et se trouvent dans le dossier `e2e`.
+
+## Ce qui est couvert
+
+| Fichier | Parcours |
+|---|---|
+| `smoke.spec.ts` | L'accueil s'affiche avec le bouton « Gérer les catégories » |
+| `categories.spec.ts` | Ajout d'une catégorie récurrente ou ponctuelle, renommage, annulation du renommage |
+| `expenses.spec.ts` | Ajout, modification, suppression (avec confirmation) et déplacement d'une dépense |
+| `one-month.spec.ts` | Pastille de mois sur la barre et tag « Ponctuelle » dans la gestion des dépenses, absents sur une catégorie récurrente |
+
+Chaque parcours tourne deux fois : en navigateur de bureau (`desktop`) et avec un écran de téléphone (`mobile`, Pixel 7).
+
+Le ratio de chaque catégorie n'est pas testé ici : la barre n'affiche aucun texte, et le calcul est déjà vérifié par les tests de l'API. La suppression d'une catégorie, le refus d'un doublon et le changement de mois ne sont pas encore couverts.
+
+## Lancer les tests
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium
+npm test
+```
+
+Playwright démarre tout seul les deux serveurs dont il a besoin, ou réutilise ceux qui tournent déjà :
+
+| | En local | En CI |
+|---|---|---|
+| API | `docker compose up api-e2e`, sur `http://localhost:3100` | `cargo run`, sur `http://localhost:3000` |
+| Client web | `expo start --web`, sur `http://localhost:8082` | idem |
+
+L'API e2e utilise la base `api/e2e.db`, séparée de la base de développement (`coin_binder.db`). Les tests créent des données au nom unique et ne les nettoient pas : pour repartir d'une base vide, supprimer ce fichier.
+
+```bash
+docker compose stop api-e2e
+rm api/e2e.db*
+docker compose up -d api-e2e
+```
+
+Après un lancement, `npx playwright show-report` ouvre le rapport HTML : chaque test y détaille ses étapes, avec une capture en cas d'échec.
+
+## Écrire un test
+
+Un test suit quatre temps : créer des données au nom unique, se placer dans l'état voulu, agir comme un utilisateur, puis vérifier ce qui est affiché.
+
+- Les éléments se retrouvent par rôle et par libellé (`getByRole("button", { name: "Renommer Loisirs" })`), jamais par classe CSS. Sur le web, `accessibilityLabel` devient `aria-label` : un libellé modifié casse donc le test, et c'est voulu.
+- Les attentes (`expect(...).toBeVisible()`) réessayent seules pendant quelques secondes. Il ne faut pas ajouter de pause fixe.
+- Les étapes communes (créer des catégories, ouvrir les dépenses d'une catégorie) sont dans `tests/helpers.ts`.
+
+## Intégration continue
+
+Le workflow `ci-e2e.yml` lance ces tests sur chaque pull request qui touche l'API, le client ou le dossier `e2e`, et à chaque push sur `main` ou `develop`. Le rapport HTML est conservé 14 jours dans les artefacts du run.
