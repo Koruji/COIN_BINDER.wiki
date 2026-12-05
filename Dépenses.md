@@ -39,9 +39,29 @@ Les erreurs renvoyées par l'API sont affichées sous le formulaire, ou dans la 
 
 Pour un déplacement, le message « Déplacement impossible. … » s'affiche dans le choix de la catégorie et la dépense reste dans sa catégorie d'origine. Si la dépense n'existe plus (`404`), la liste est rechargée en arrière-plan. Si la catégorie cible n'existe plus, l'API répond `400` « Catégorie inconnue » : le message de l'API est affiché tel quel, sans rechargement.
 
+### Renommer une catégorie
+
+Dans **Gérer les catégories**, le crayon d'une ligne remplace le nom de la catégorie par un champ de saisie, au même endroit et rempli avec le nom actuel. La ligne passe en pointillés avec la mention « En modification ». À droite du champ, deux boutons carrés de la même hauteur : la coche valide, la croix annule. La touche de validation du clavier valide aussi, et un clic sur le crayon d'une autre ligne change de catégorie. Seul le nom se modifie : le caractère [ponctuel](Catégories-ponctuelles) d'une catégorie ne change pas, et sa pastille est masquée pendant la modification.
+
+Les règles du nom sont celles de la création : de 1 à 30 caractères, espaces au début et à la fin retirés, unique par utilisateur sans tenir compte de la casse (avec l'exception des catégories ponctuelles). Dans l'application, un nom vide, trop long ou « Obligatoire » est refusé sans appel à l'API, et un nom identique à l'actuel ferme simplement la modification. Sinon, l'enregistrement passe par `PUT /categories/{id}` avec `{ "label": "..." }`, et la liste est rechargée.
+
+Les dépenses référencent leur catégorie par son identifiant, jamais par son nom : après un renommage, elles sont toutes présentes et inchangées (libellé, montant, mois), et le total de la catégorie aussi. Elles apparaissent simplement sous le nouveau nom.
+
+En cas d'erreur, le nom d'origine est conservé et le champ reste ouvert avec le message affiché sous la liste :
+
+| Cas | Message |
+|---|---|
+| Nom vide | `Le nom de la catégorie est obligatoire` |
+| Plus de 30 caractères | `Le nom de la catégorie ne doit pas dépasser 30 caractères` |
+| Nom « Obligatoire » | `Le nom « Obligatoire » est réservé` |
+| Nom déjà utilisé (`409`) | `Une catégorie porte déjà ce nom` |
+| Serveur injoignable ou en erreur | `Renommage impossible.` suivi de la cause |
+
+Si la catégorie n'existe plus (`404`) ou si la réponse tarde trop (« Renommage non confirmé. »), la liste est aussi rechargée en arrière-plan pour montrer l'état réel.
+
 ### Supprimer une catégorie
 
-Dans **Gérer les catégories**, une catégorie sans aucune dépense est supprimée directement. Sinon, l'application propose de déplacer ses dépenses vers Obligatoire ou de les supprimer. La croix de la fenêtre annule. Le choix porte sur les dépenses de **tous les mois** : un message de prévention le signale quand certaines sont hors du mois affiché.
+Dans **Gérer les catégories**, la poubelle d'une catégorie sans aucune dépense la supprime directement. Sinon, l'application propose de déplacer ses dépenses vers Obligatoire ou de les supprimer. La croix de la fenêtre annule. Le choix porte sur les dépenses de **tous les mois** : un message de prévention le signale quand certaines sont hors du mois affiché.
 
 La suppression passe par `DELETE /categories/{id}` : `204` si la catégorie est supprimée, `404` si elle n'existe plus. La base supprime avec elle toutes ses dépenses. Pour « Déplacer vers Obligatoire », l'application met d'abord à jour chaque dépense (`PUT /categories/expenses/{id}`) puis supprime la catégorie ; si une étape échoue, la catégorie est conservée et une partie des dépenses a pu être déplacée. La catégorie Obligatoire n'apparaît pas dans cet écran, et l'API ne la protège pas encore : sa gestion est prévue dans un prochain sprint.
 
