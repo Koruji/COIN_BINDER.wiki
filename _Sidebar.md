@@ -1,5 +1,6 @@
 **[Accueil](Home)**
 
+- [Authentification](Authentification)
 - [Navigation](Navigation)
 - [Totaux du mois](Totaux-du-mois)
 - [Catégories ponctuelles](Catégories-ponctuelles)

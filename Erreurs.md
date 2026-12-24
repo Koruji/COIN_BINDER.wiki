@@ -12,6 +12,8 @@ Après un délai dépassé, l'action a pu être enregistrée : l'application rec
 
 | Situation | Affichage |
 |---|---|
+| Session absente ou expirée | Retour à l'écran de connexion |
+| Connexion, inscription ou déconnexion impossible | Message au-dessus du bouton, saisie conservée |
 | Premier chargement ou changement de mois impossible | Classeur « Données indisponibles » avec « Réessayer » |
 | Rechargement impossible après une modification | Données conservées et pastille rouge « Mise à jour impossible » |
 | Ajout d'une dépense impossible | Message et bouton d'ajout transformé en relance, saisie conservée |

@@ -4,6 +4,7 @@
 
 | Page | Contenu |
 |---|---|
+| [Authentification](Authentification) | Compte, connexion, session et limites |
 | [Navigation](Navigation) | Onglets, disposition mobile et web, pages en attente |
 | [Totaux du mois](Totaux-du-mois) | Calculs faits par l'API |
 | [Dépenses](Dépenses) | Règles, saisie, suppression et déplacement |

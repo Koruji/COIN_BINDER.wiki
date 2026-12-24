@@ -7,7 +7,7 @@ La barre de navigation reprend les intercalaires d'un classeur : des onglets pos
 | 1 | Menu | `/` | Accueil, ouvert au lancement |
 | 2 | Historique | `/history` | Page en attente |
 | 3 | Gestionnaire du foyer | `/household` | Page en attente, onglet masqué |
-| 4 | Paramètres | `/settings` | Page en attente |
+| 4 | Paramètres | `/settings` | Page en attente, avec le bouton « Se déconnecter » |
 
 L'onglet « Gestionnaire du foyer » est réservé aux utilisateurs associés à un autre utilisateur. L'association n'existe pas encore et fera l'objet d'un sprint dédié : l'onglet est masqué par `hasHousehold={false}` dans [`_layout.tsx`](https://github.com/Koruji/COIN_BINDER/blob/develop/client/src/app/_layout.tsx). Ce masquage n'est pas un contrôle d'accès, les droits devront être vérifiés par l'API.
 

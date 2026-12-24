@@ -4,7 +4,7 @@ Un chargement de moins d'une seconde n'affiche aucun indicateur, pour éviter le
 
 | Situation | Affichage |
 |---|---|
-| Lancement, pendant le chargement des polices | Logo centré |
+| Lancement, pendant le chargement des polices et la vérification de la session | Logo centré |
 | Premier chargement et changement de mois | Cartes en squelette et pastille « Chargement… » en haut de l'écran |
 | Rechargement après un ajout, une suppression ou un déplacement | Données conservées et pastille « Mise à jour… » |
 | Ajout d'une dépense ou d'une catégorie | Ligne en pointillés avec le nom saisi et « Ajout… » |
