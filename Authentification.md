@@ -96,7 +96,7 @@ sequenceDiagram
 - Le mot de passe est haché avec **Argon2id** et un sel aléatoire ([`password.rs`](https://github.com/Koruji/COIN_BINDER/blob/develop/api/src/password.rs)). Il n'est jamais stocké en clair.
 - La session est un jeton aléatoire de 32 octets, valable **7 jours** ([`session.rs`](https://github.com/Koruji/COIN_BINDER/blob/develop/api/src/session.rs)). La base ne garde que son empreinte SHA-256 : une copie de la base ne donne donc aucun jeton utilisable.
 - Le jeton est envoyé dans le cookie `session`, avec `HttpOnly` (illisible par un script), `Secure` (HTTPS uniquement, sauf `localhost` dans Chrome) et `SameSite=Lax`.
-- Le CORS n'autorise que l'origine web définie par `CLIENT_ORIGIN`.
+- Le CORS n'autorise que l'origine web définie par `CLIENT_ORIGIN` ([détail](CORS-CSP-HTTPS#cors)).
 
 ## Dans l'application
 
@@ -120,4 +120,4 @@ Si la session expire en cours d'utilisation, le premier appel qui répond `401` 
 - Le nombre de tentatives de connexion n'est pas limité.
 - Un mot de passe ne peut être ni modifié ni réinitialisé.
 - Les sessions expirées sont refusées, mais restent dans la base.
-- Il n'y a pas encore de CSP : voir [Sécurité](Sécurité).
+- La CSP et HTTPS sont configurés mais pas encore en ligne : voir [CORS, CSP et HTTPS](CORS-CSP-HTTPS).

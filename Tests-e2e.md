@@ -7,6 +7,7 @@ Les tests de bout en bout (e2e) pilotent l'application web dans un vrai navigate
 | `smoke.spec.ts` | L'accueil s'affiche avec le bouton « Gérer les catégories » |
 | `auth.spec.ts` | Inscription, session conservée après rechargement, déconnexion, reconnexion, refus d'un mauvais mot de passe |
 | `security.spec.ts` | Accès à `/me`, attributs du cookie, HTML saisi affiché comme texte, écritures refusées sans jeton CSRF ou depuis une autre origine ([détail](Sécurité#tests)) |
+| `cors-csp.spec.ts` | Preflight, lecture de l'API réservée au client, CSP sans violation, script injecté bloqué, HSTS ([détail](CORS-CSP-HTTPS#tests)) |
 | `categories.spec.ts` | Ajout d'une catégorie récurrente ou ponctuelle, renommage, annulation du renommage |
 | `expenses.spec.ts` | Ajout, modification, suppression (avec confirmation) et déplacement d'une dépense |
 | `one-month.spec.ts` | Pastille de mois sur la barre et tag « Ponctuelle » dans la gestion des dépenses, absents sur une catégorie récurrente |
@@ -26,12 +27,16 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright démarre tout seul les deux serveurs dont il a besoin, ou réutilise ceux qui tournent déjà :
+Playwright démarre tout seul les deux serveurs dont il a besoin. En local, il réutilise l'API si elle tourne déjà. Le client, lui, est reconstruit à chaque lancement, pour ne jamais tester une ancienne version :
 
 | | En local | En CI |
 |---|---|---|
 | API | `docker compose up api-e2e`, sur `http://localhost:3100` | `cargo run`, sur `http://localhost:3000` |
-| Client web | `expo start --web`, sur `http://localhost:8082` | idem |
+| Client web | `expo export`, puis Caddy (`web-e2e`), sur `http://localhost:8082` et `https://localhost:8443` | idem |
+
+Le client testé est donc le build de production, servi avec la CSP active. Docker est nécessaire, y compris en CI.
+
+Il faut passer par `npm test` plutôt que `npx playwright test` : la commande supprime d'abord l'ancien conteneur `web-e2e`, qui peut rester allumé sous Windows et occuper le port.
 
 L'API e2e utilise la base `api/e2e.db`, séparée de la base de développement (`coin_binder.db`). Les tests créent des données au nom unique et ne les nettoient pas : pour repartir d'une base vide, supprimer ce fichier.
 
@@ -53,4 +58,4 @@ Un test suit quatre temps : créer des données au nom unique, se placer dans l'
 
 ## Intégration continue
 
-Le workflow `ci-e2e.yml` lance ces tests sur chaque pull request qui touche l'API, le client ou le dossier `e2e`, et à chaque push sur `main` ou `develop`. Le rapport HTML est conservé 14 jours dans les artefacts du run.
+Le workflow `ci-e2e.yml` lance ces tests sur chaque pull request qui touche l'API, le client, le dossier `e2e` ou `docker-compose.yml`, et à chaque push sur `main` ou `develop`. Le rapport HTML est conservé 14 jours dans les artefacts du run.

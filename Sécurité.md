@@ -11,7 +11,12 @@ Cette page décrit les protections contre le vol de session, l'exécution de cod
 | Longueur des saisies | Libellé de dépense et email sans maximum | 50 et 254 caractères |
 | Origine des écritures | Non vérifiée par l'API | `403` si `Origin` n'est pas `CLIENT_ORIGIN` |
 | Jeton CSRF | Absent | `403` sans jeton valide |
-| CSP | Absente | À faire (ticket « CORS, CSP, HTTPS ») |
+| Origine autorisée par le CORS | Aucun : `CLIENT_ORIGIN` exacte, avec les cookies, jamais `*` | Test ajouté |
+| Réponse au preflight | `200` au lieu de `204` | `204` |
+| CSP | Absente | Configurée dans Caddy, active dans les e2e |
+| HTTPS | Absent : ni redirection, ni HSTS | Configuré dans Caddy, à activer au déploiement |
+
+Les choix faits pour les quatre dernières lignes sont expliqués dans [CORS, CSP et HTTPS](CORS-CSP-HTTPS).
 
 ## CSRF
 
@@ -64,8 +69,10 @@ Les scénarios sont dans `e2e/tests/security.spec.ts` ([lancer les tests](Tests-
 | Origine | Les mêmes écritures, avec le jeton mais depuis une autre origine | `403`, données inchangées |
 | Témoin | Une écriture avec la session et le jeton | `201` |
 
+Les scénarios CORS, CSP et HSTS sont dans [CORS, CSP et HTTPS](CORS-CSP-HTTPS#tests).
+
 ## Limites actuelles
 
-- Il n'y a pas encore de CSP pour limiter les dégâts d'une éventuelle XSS.
+- La CSP limite les dégâts d'une éventuelle XSS, mais seulement sur le web et une fois activée en ligne.
 - Après une reconnexion dans un onglet, les autres gardent l'ancien jeton : leurs écritures répondent `403` jusqu'au rechargement de la page.
 - `SameSite=Lax` suppose que le client et l'API sont sur le même site. Sur deux sites différents, il faudrait `SameSite=None; Secure`.
