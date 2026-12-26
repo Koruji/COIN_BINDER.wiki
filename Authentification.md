@@ -6,12 +6,12 @@ Chaque utilisateur a son compte et ne voit que ses propres catégories et dépen
 flowchart TB
     subgraph client["Application"]
         direction LR
-        porte["AuthGate<br/>choisit l'écran à afficher"] --- contexte["AuthContext<br/>sait qui est connecté"] --- requetes["request.ts<br/>envoie le cookie, repère les 401"]
+        porte["AuthGate<br/>choisit l'écran à afficher"] --- contexte["AuthContext<br/>sait qui est connecté"] --- requetes["request.ts<br/>envoie le cookie et le jeton CSRF, repère les 401"]
     end
     subgraph api["API"]
         direction LR
         compte["routes/auth.rs<br/>inscription, connexion, déconnexion"]
-        garde["AuthUser (auth.rs)<br/>exige une session valide"]
+        garde["AuthUser (auth.rs)<br/>exige une session valide, et le jeton CSRF pour écrire"]
         donnees["Catégories, dépenses, totaux"]
         garde -->|"laisse passer"| donnees
     end
@@ -32,8 +32,8 @@ flowchart TB
 | Route | Rôle | Réponse |
 |---|---|---|
 | `POST /register` | Crée un compte, sans ouvrir de session | `201` sans contenu |
-| `POST /login` | Ouvre une session | `200`, le profil et le cookie de session |
-| `GET /me` | Renvoie le profil : `id`, `email`, `created_at` | `200`, ou `401` sans session |
+| `POST /login` | Ouvre une session | `200`, le profil, le jeton CSRF et le cookie de session |
+| `GET /me` | Renvoie le profil (`id`, `email`, `created_at`) et le `csrf_token` de la session | `200`, ou `401` sans session |
 | `POST /logout` | Supprime la session et le cookie | `204`, ou `401` sans session |
 
 `/register` et `/login` reçoivent `{ "email": "...", "password": "..." }`. À la création du compte :
@@ -41,12 +41,13 @@ flowchart TB
 | Champ | Règle | Erreur |
 |---|---|---|
 | `email` | Du texte avant et après un `@`. Espaces au début et à la fin retirés, casse ignorée | `400` « L’identifiant doit être une adresse email » |
+| `email` | 254 caractères au plus | `400` « L'identifiant ne doit pas dépasser 254 caractères » |
 | `email` | Pas déjà utilisé | `409` « Un compte existe déjà avec cet identifiant » |
 | `password` | De 12 à 128 caractères | `400` « Le mot de passe doit faire entre 12 et 128 caractères » |
 
 À la connexion, un identifiant inconnu et un mauvais mot de passe donnent la même réponse, `401` « Identifiant ou mot de passe incorrect ». Un hachage est vérifié dans les deux cas, pour que le temps de réponse ne révèle pas si le compte existe.
 
-Toutes les routes de catégories, de dépenses et de totaux répondent `401` sans session valide.
+Toutes les routes de catégories, de dépenses et de totaux répondent `401` sans session valide. Les écritures, `/logout` compris, répondent `403` sans jeton CSRF : voir [Sécurité](Sécurité).
 
 ## Parcours
 
@@ -69,11 +70,11 @@ sequenceDiagram
     S->>B: Lit le hachage du compte
     S->>S: Vérifie le mot de passe et tire un jeton au hasard
     S->>B: Enregistre l'empreinte du jeton, valable 7 jours
-    S-->>A: 200, profil et cookie contenant le jeton
+    S-->>A: 200, profil, jeton CSRF et cookie contenant le jeton de session
     A-->>U: Affiche les catégories
 
     Note over U,B: 3. Utiliser l'application
-    A->>S: Chaque requête, avec le cookie
+    A->>S: Chaque requête, avec le cookie (et le jeton CSRF pour écrire)
     S->>B: Cherche l'empreinte du jeton
     alt Session valide
         S-->>A: Les données de cet utilisateur
@@ -84,7 +85,7 @@ sequenceDiagram
 
     Note over U,B: 4. Se déconnecter
     U->>A: Se déconnecter
-    A->>S: POST /logout, avec le cookie
+    A->>S: POST /logout, avec le cookie et le jeton CSRF
     S->>B: Supprime la session
     S-->>A: 204, cookie effacé
     A-->>U: Écran de connexion
@@ -119,4 +120,4 @@ Si la session expire en cours d'utilisation, le premier appel qui répond `401` 
 - Le nombre de tentatives de connexion n'est pas limité.
 - Un mot de passe ne peut être ni modifié ni réinitialisé.
 - Les sessions expirées sont refusées, mais restent dans la base.
-- Il n'y a pas encore de jeton CSRF ni de CSP.
+- Il n'y a pas encore de CSP : voir [Sécurité](Sécurité).

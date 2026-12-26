@@ -6,13 +6,14 @@ Les tests de bout en bout (e2e) pilotent l'application web dans un vrai navigate
 |---|---|
 | `smoke.spec.ts` | L'accueil s'affiche avec le bouton « Gérer les catégories » |
 | `auth.spec.ts` | Inscription, session conservée après rechargement, déconnexion, reconnexion, refus d'un mauvais mot de passe |
+| `security.spec.ts` | Accès à `/me`, attributs du cookie, HTML saisi affiché comme texte, écritures refusées sans jeton CSRF ou depuis une autre origine ([détail](Sécurité#tests)) |
 | `categories.spec.ts` | Ajout d'une catégorie récurrente ou ponctuelle, renommage, annulation du renommage |
 | `expenses.spec.ts` | Ajout, modification, suppression (avec confirmation) et déplacement d'une dépense |
 | `one-month.spec.ts` | Pastille de mois sur la barre et tag « Ponctuelle » dans la gestion des dépenses, absents sur une catégorie récurrente |
 
 Chaque parcours tourne deux fois : en navigateur de bureau (`desktop`) et avec un écran de téléphone (`mobile`, Pixel 7).
 
-Avant eux, `auth.setup.ts` crée un compte depuis l'écran d'inscription et enregistre sa session dans `test-results/session.json`. Les parcours la réutilisent et démarrent donc connectés, sauf `auth.spec.ts`, qui part sans session.
+Avant eux, `auth.setup.ts` crée un compte depuis l'écran d'inscription et enregistre sa session dans `test-results/session.json`. Les parcours la réutilisent et démarrent donc connectés, sauf `auth.spec.ts` et `security.spec.ts`, qui partent sans session.
 
 Le ratio de chaque catégorie n'est pas testé ici : la barre n'affiche aucun texte, et le calcul est déjà vérifié par les tests de l'API. La suppression d'une catégorie, le refus d'un doublon et le changement de mois ne sont pas encore couverts.
 

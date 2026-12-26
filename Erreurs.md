@@ -13,6 +13,7 @@ Après un délai dépassé, l'action a pu être enregistrée : l'application rec
 | Situation | Affichage |
 |---|---|
 | Session absente ou expirée | Retour à l'écran de connexion |
+| Écriture refusée (`403`), par exemple après une reconnexion dans un autre onglet | Message de l'API « requête refusée » : recharger la page |
 | Connexion, inscription ou déconnexion impossible | Message au-dessus du bouton, saisie conservée |
 | Premier chargement ou changement de mois impossible | Classeur « Données indisponibles » avec « Réessayer » |
 | Rechargement impossible après une modification | Données conservées et pastille rouge « Mise à jour impossible » |

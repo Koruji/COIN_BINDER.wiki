@@ -11,6 +11,7 @@ Une dépense est créée avec les champs suivants, tous obligatoires :
 | `category_id` | Catégorie existante de l'utilisateur | `Catégorie inconnue` |
 | `month` | Format `YYYY-MM` | `Le mois doit être au format YYYY-MM` |
 | `label` | Non vide, les espaces au début et à la fin étant retirés | `Le libellé est obligatoire` |
+| `label` | 50 caractères au plus | `Le libellé ne doit pas dépasser 50 caractères` |
 | `amount` | Entier en **centimes**, supérieur à 0 (`8900` = 89,00 €) | `Le montant saisi doit être supérieur à 0.` |
 
 Une règle non respectée renvoie une erreur `400` et aucune dépense n'est créée. À la modification, les règles du libellé, du montant et de la catégorie s'appliquent aussi. `category_id` y est facultatif, et le mois n'est pas modifiable.
