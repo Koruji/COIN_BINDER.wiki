@@ -55,6 +55,8 @@ L'API valide les saisies, et la base refuse en plus un montant négatif ou nul, 
 | Base | `coin_binder` | `coin_binder_e2e` | Une base neuve par test |
 | Données | Conservées dans le volume `db_data` | En mémoire, perdues à l'arrêt du conteneur | Supprimées après chaque test réussi |
 
+En ligne, la base est hébergée par Railway et sauvegardée chaque nuit : voir [Déploiement](Déploiement).
+
 En CI, un service PostgreSQL est démarré dans chaque job qui en a besoin.
 
 L'API se connecte avec `DATABASE_URL`. L'identifiant et le mot de passe du dépôt ne servent qu'au développement et à la CI.
@@ -100,4 +102,4 @@ async fn creates_a_trimmed_category_and_lists_it(pool: Db) {
 ## Limites actuelles
 
 - Les données des anciennes bases SQLite ne sont pas reprises.
-- Aucune sauvegarde automatique n'est en place : elle est à prévoir avec le déploiement.
+- Une migration n'a pas de retour en arrière automatique ([détail](Déploiement#retour-en-arrière)).

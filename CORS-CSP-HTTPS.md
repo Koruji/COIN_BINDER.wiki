@@ -4,7 +4,8 @@ Cette page justifie la configuration qui décide qui peut lire les réponses de 
 |---|---|---|
 | CORS | Le navigateur, d'après les en-têtes de l'API | [`cors.rs`](https://github.com/Koruji/COIN_BINDER/blob/develop/api/src/cors.rs) |
 | CSP | Le navigateur, d'après les en-têtes de la page | [`Caddyfile`](https://github.com/Koruji/COIN_BINDER/blob/develop/client/Caddyfile) |
-| HTTPS et HSTS | Caddy, puis le navigateur | [`Caddyfile`](https://github.com/Koruji/COIN_BINDER/blob/develop/client/Caddyfile) |
+| HTTPS | Railway | Domaines des services ([détail](Déploiement)) |
+| HSTS | Le navigateur, d'après les en-têtes de la page et de l'API | [`Caddyfile`](https://github.com/Koruji/COIN_BINDER/blob/develop/client/Caddyfile) et [`main.rs`](https://github.com/Koruji/COIN_BINDER/blob/develop/api/src/main.rs) |
 
 L'application mobile n'est pas concernée par le CORS et la CSP, qui n'existent que dans un navigateur.
 
@@ -66,28 +67,27 @@ La CSP est la dernière barrière contre une XSS : même si un script arrive dan
 
 ### Mise en service
 
-La CSP est d'abord envoyée en `Content-Security-Policy-Report-Only` : le navigateur signale les violations dans la console sans rien bloquer. Une fois l'application parcourue sans violation, `CSP_HEADER: Content-Security-Policy` l'active. Les tests e2e tournent déjà avec la version active.
+La CSP a d'abord été envoyée en `Content-Security-Policy-Report-Only` : le navigateur signale les violations dans la console sans rien bloquer. Elle est maintenant active en ligne et dans les tests e2e, avec `CSP_HEADER: Content-Security-Policy`. En local, elle reste en `Report-Only` par défaut.
 
 `upgrade-insecure-requests` n'a aucun effet en `Report-Only`.
 
 ## HTTPS
 
-Dès que `SITE_ADDRESS` et `API_ADDRESS` contiennent un nom de domaine, Caddy obtient et renouvelle les certificats, et redirige `http` vers `https`. HTTPS est aussi nécessaire à la connexion, car le cookie de session est `Secure`.
+En ligne, Railway obtient et renouvelle les certificats, et redirige `http` vers `https`. Il transmet ensuite la requête en HTTP à Caddy ou à l'API, avec l'en-tête `X-Forwarded-Proto: https`. HTTPS est aussi nécessaire à la connexion, car le cookie de session est `Secure`.
 
-`Strict-Transport-Security: max-age=31536000` (HSTS) demande au navigateur de n'utiliser que HTTPS pendant un an après une première visite. Il n'est envoyé qu'en HTTPS. Pendant cette durée, un retour en `http` rendrait le site inaccessible aux visiteurs déjà venus.
+`Strict-Transport-Security: max-age=31536000` (HSTS) demande au navigateur de n'utiliser que HTTPS pendant un an après une première visite. Caddy ne l'envoie qu'en HTTPS, directement ou derrière Railway. L'API l'envoie toujours, et le navigateur l'ignore en HTTP. Pendant cette durée, un retour en `http` rendrait le site inaccessible aux visiteurs déjà venus.
 
 ## Configuration par environnement
 
 Le client et l'API doivent être des sous-domaines du même domaine : sur deux sites différents, le cookie `SameSite=Lax` ne serait pas envoyé.
 
-| Variable | Service | En local | E2e | En production (exemple) |
+| Variable | Service | En local | E2e | En ligne |
 |---|---|---|---|---|
-| `CLIENT_ORIGIN` | API | `http://localhost:8081` | `http://localhost:8082` | `https://app.exemple.fr` |
-| `EXPO_PUBLIC_API_URL` | Build du client | `http://localhost:3000` | `http://localhost:3100` | `https://api.exemple.fr` |
-| `API_URL` | Caddy | `http://localhost:3000` | `http://localhost:3100` | `https://api.exemple.fr` |
-| `SITE_ADDRESS` | Caddy | `:80` | `http://localhost, https://localhost` | `app.exemple.fr` |
-| `API_ADDRESS` | Caddy | défaut, non utilisé | défaut, non utilisé | `api.exemple.fr` |
-| `CSP_HEADER` | Caddy | `Report-Only` | active | `Report-Only`, puis active |
+| `CLIENT_ORIGIN` | API | `http://localhost:8081` | `http://localhost:8082` | `https://app.coinbinder.fr` |
+| `EXPO_PUBLIC_API_URL` | Build du client | `http://localhost:3000` | `http://localhost:3100` | `https://api.coinbinder.fr` |
+| `API_URL` | Caddy | `http://localhost:3000` | `http://localhost:3100` | Reprise de `EXPO_PUBLIC_API_URL` par l'image |
+| `SITE_ADDRESS` | Caddy | `:80` | `http://localhost, https://localhost` | `:80`, derrière Railway |
+| `CSP_HEADER` | Caddy | `Report-Only` | active | active, fixée par l'image |
 
 En CI, l'API des e2e écoute sur le port 3000. `API_URL` et `EXPO_PUBLIC_API_URL` doivent être identiques, sinon la CSP bloque les appels à l'API. Il n'y a pas d'environnement de staging.
 
@@ -109,6 +109,6 @@ Deux tests unitaires dans `cors.rs` couvrent aussi le preflight, devant une rout
 
 ## Limites actuelles
 
-- L'application n'est pas encore en ligne. HTTPS, la redirection et HSTS ont été vérifiés en local avec un certificat de test, pas avec un vrai domaine.
+- La redirection et les en-têtes ont été vérifiés à la main sur le vrai domaine. Les tests automatiques ne couvrent que la version locale.
 - Les violations ne s'affichent que dans la console : aucune adresse ne les collecte (`report-to`).
 - La CSP n'empêche pas un script du site lui-même, par exemple une dépendance compromise, de s'exécuter.

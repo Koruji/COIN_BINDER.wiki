@@ -11,4 +11,5 @@
 - [Chargements](Chargements)
 - [Erreurs](Erreurs)
 - [Tests e2e](Tests-e2e)
+- [Déploiement](Déploiement)
 - [Releases](Releases)

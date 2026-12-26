@@ -13,8 +13,8 @@ Cette page décrit les protections contre le vol de session, l'exécution de cod
 | Jeton CSRF | Absent | `403` sans jeton valide |
 | Origine autorisée par le CORS | Aucun : `CLIENT_ORIGIN` exacte, avec les cookies, jamais `*` | Test ajouté |
 | Réponse au preflight | `200` au lieu de `204` | `204` |
-| CSP | Absente | Configurée dans Caddy, active dans les e2e |
-| HTTPS | Absent : ni redirection, ni HSTS | Configuré dans Caddy, à activer au déploiement |
+| CSP | Absente | Configurée dans Caddy, active en ligne et dans les e2e |
+| HTTPS | Absent : ni redirection, ni HSTS | Actif en ligne : redirection par Railway, HSTS envoyé par Caddy et l'API |
 
 Les choix faits pour les quatre dernières lignes sont expliqués dans [CORS, CSP et HTTPS](CORS-CSP-HTTPS).
 
@@ -73,6 +73,6 @@ Les scénarios CORS, CSP et HSTS sont dans [CORS, CSP et HTTPS](CORS-CSP-HTTPS#t
 
 ## Limites actuelles
 
-- La CSP limite les dégâts d'une éventuelle XSS, mais seulement sur le web et une fois activée en ligne.
+- La CSP limite les dégâts d'une éventuelle XSS, mais seulement sur le web.
 - Après une reconnexion dans un onglet, les autres gardent l'ancien jeton : leurs écritures répondent `403` jusqu'au rechargement de la page.
 - `SameSite=Lax` suppose que le client et l'API sont sur le même site. Sur deux sites différents, il faudrait `SameSite=None; Secure`.

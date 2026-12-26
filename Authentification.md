@@ -120,4 +120,3 @@ Si la session expire en cours d'utilisation, le premier appel qui répond `401` 
 - Le nombre de tentatives de connexion n'est pas limité.
 - Un mot de passe ne peut être ni modifié ni réinitialisé.
 - Les sessions expirées sont refusées, mais restent dans la base.
-- La CSP et HTTPS sont configurés mais pas encore en ligne : voir [CORS, CSP et HTTPS](CORS-CSP-HTTPS).
