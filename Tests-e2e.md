@@ -1,4 +1,4 @@
-Les tests de bout en bout (e2e) pilotent l'application web dans un vrai navigateur, comme un utilisateur, face à la vraie API et à une vraie base SQLite. Ils s'appuient sur [Playwright](https://playwright.dev) et se trouvent dans le dossier `e2e`.
+Les tests de bout en bout (e2e) pilotent l'application web dans un vrai navigateur, comme un utilisateur, face à la vraie API et à une vraie base PostgreSQL. Ils s'appuient sur [Playwright](https://playwright.dev) et se trouvent dans le dossier `e2e`.
 
 ## Ce qui est couvert
 
@@ -27,23 +27,22 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright démarre tout seul les deux serveurs dont il a besoin. En local, il réutilise l'API si elle tourne déjà. Le client, lui, est reconstruit à chaque lancement, pour ne jamais tester une ancienne version :
+Playwright démarre tout seul les serveurs dont il a besoin. En local, il réutilise l'API si elle tourne déjà. Le client, lui, est reconstruit à chaque lancement, pour ne jamais tester une ancienne version :
 
 | | En local | En CI |
 |---|---|---|
 | API | `docker compose up api-e2e`, sur `http://localhost:3100` | `cargo run`, sur `http://localhost:3000` |
+| Base | `db-e2e`, démarrée avec `api-e2e` | Service PostgreSQL du job |
 | Client web | `expo export`, puis Caddy (`web-e2e`), sur `http://localhost:8082` et `https://localhost:8443` | idem |
 
 Le client testé est donc le build de production, servi avec la CSP active. Docker est nécessaire, y compris en CI.
 
 Il faut passer par `npm test` plutôt que `npx playwright test` : la commande supprime d'abord l'ancien conteneur `web-e2e`, qui peut rester allumé sous Windows et occuper le port.
 
-L'API e2e utilise la base `api/e2e.db`, séparée de la base de développement (`coin_binder.db`). Les tests créent des données au nom unique et ne les nettoient pas : pour repartir d'une base vide, supprimer ce fichier.
+Les e2e ont leur propre base, séparée de celle de développement ([détail](Base-de-données#bases)). Les tests créent des données au nom unique et ne les nettoient pas. La base est en mémoire : pour repartir d'une base vide, il suffit d'arrêter ses conteneurs.
 
 ```bash
-docker compose stop api-e2e
-rm api/e2e.db*
-docker compose up -d api-e2e
+docker compose stop api-e2e db-e2e
 ```
 
 Après un lancement, `npx playwright show-report` ouvre le rapport HTML : chaque test y détaille ses étapes, avec une capture en cas d'échec.

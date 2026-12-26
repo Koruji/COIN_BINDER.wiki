@@ -15,7 +15,7 @@ flowchart TB
         donnees["Catégories, dépenses, totaux"]
         garde -->|"laisse passer"| donnees
     end
-    subgraph base["Base SQLite"]
+    subgraph base["Base PostgreSQL"]
         direction LR
         users[("users<br/>email et mot de passe haché")]
         session[("session<br/>empreinte du jeton et expiration")]

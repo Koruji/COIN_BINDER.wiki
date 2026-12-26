@@ -39,7 +39,7 @@ Le workflow [`release.yml`](https://github.com/Koruji/COIN_BINDER/blob/main/.git
 | Étape | Contenu |
 |---|---|
 | Vérification des versions | Le tag doit correspondre aux quatre fichiers de version. Sinon le workflow s'arrête |
-| API | `cargo test`, puis binaire Linux en release, archivé avec les migrations |
+| API | `cargo test` avec PostgreSQL, puis binaire Linux en release, archivé avec les migrations |
 | Client web | Tests, puis `expo export --platform web`, archivé |
 | E2E | La suite Playwright, comme en CI (voir [Tests e2e](Tests-e2e)) |
 | Publication | GitHub Release avec les deux archives et des notes générées automatiquement |
